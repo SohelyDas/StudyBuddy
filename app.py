@@ -14,47 +14,66 @@ import sqlite3
 from datetime import datetime
 # Load environment variables from .env
 from dotenv import load_dotenv
-load_dotenv()
+load_dotenv(override=True)
 
 
 # ---------- PAGE CONFIG ----------
 st.set_page_config(page_title="StudyBuddy AI", page_icon="🧠", layout="wide")
 
-# ---------- DESIGN SYSTEM ----------
-st.sidebar.markdown('<div class="brand">StudyBuddy<span>.</span></div><div class="eyebrow">LEARNING WORKSPACE</div>', unsafe_allow_html=True)
-theme = st.sidebar.radio("Appearance", ["Light", "Dark"], index=1, horizontal=True, key="appearance")
+# ---------- CREATIVE DESIGN SYSTEM ----------
+if "appearance" not in st.session_state:
+    st.session_state.appearance = "Light"
+st.sidebar.markdown('<div class="brand">✳ studybuddy<span>.</span></div><div class="eyebrow">A LITTLE BETTER EVERY DAY</div>', unsafe_allow_html=True)
+theme = st.sidebar.radio("Appearance", ["Light", "Dark"], horizontal=True, key="appearance")
 light = theme == "Light"
-c = dict(bg="#f7f7fa", panel="#ffffff", text="#20202c", muted="#626477", border="#e1e2eb", hero="#eeebfc", accent="#6550c7") if light else dict(bg="#121218", panel="#1b1b25", text="#f2f1f8", muted="#aaaabd", border="#343443", hero="#262139", accent="#b5a6ff")
+c = dict(bg="#faf7ef", panel="#fffdf8", text="#28283a", muted="#666579", border="#e5dfd5", accent="#6246b5", lilac="#e3d9ff", mint="#d7efdf", peach="#ffdfcb", yellow="#f8edb1", blue="#dce8ff") if light else dict(bg="#191922", panel="#242431", text="#f7f2ff", muted="#bdb9ce", border="#414151", accent="#c4b1ff", lilac="#3b3058", mint="#24483e", peach="#563a34", yellow="#494326", blue="#293e60")
 css = """
 <style>
-.stApp, [data-testid="stHeader"] {background: BG; color: TEXT;}
-[data-testid="stSidebar"] {background: PANEL; border-right: 1px solid BORDER;}
-.stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp p,.stApp label,.stApp li,.stApp summary {color: TEXT !important;}
-[data-testid="stCaptionContainer"] p {color: MUTED !important;}
-.block-container {max-width: 1100px; padding-top: 3rem; padding-bottom: 4rem;}
-.brand {font-size: 27px; font-weight: 800; letter-spacing: -1.5px; color: TEXT;}
-.brand span {color: ACCENT;}
-.eyebrow {font-size: 11px; font-weight: 700; letter-spacing: 1.6px; color: MUTED; margin-bottom: 12px;}
-.hero {background: HERO; border: 1px solid BORDER; border-radius: 20px; padding: 32px; margin: 12px 0 24px; color: TEXT;}
-.hero h2 {font-size: clamp(24px,4vw,38px); letter-spacing: -1px; margin: 8px 0;}
-.hero p {color: MUTED !important; margin: 0;}
-[data-testid="stVerticalBlockBorderWrapper"] {border-color: BORDER !important; border-radius: 16px !important; background: PANEL;}
-.stApp input,.stApp textarea,[data-baseweb="input"],[data-baseweb="textarea"],[data-baseweb="select"] > div,[data-testid="stFileUploaderDropzone"],[data-testid="stExpander"] details {background: PANEL !important; color: TEXT !important; border-color: BORDER !important;}
-.stApp input::placeholder,.stApp textarea::placeholder {color: MUTED;}
-.stButton button,.stDownloadButton button {background: #6550c7; color: white; border: 1px solid transparent; border-radius: 9px; min-height: 42px; font-weight: 600;}
-.stButton button p,.stDownloadButton button p {color: white !important;}
-.stButton button:hover {background: #5540b5; border-color: #b5a6ff;}
-[data-testid="stSidebar"] .stButton button {width:100%;}
-[data-testid="stMetricValue"],[data-testid="stMetricLabel"] {color: TEXT;}
-[data-testid="stSidebar"] [role="radiogroup"] label {padding: 7px 4px;}
+.stApp,[data-testid="stHeader"] {background:BG;color:TEXT;}
+[data-testid="stSidebar"] {background:PANEL;border-right:1px solid BORDER;}
+.stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp p,.stApp label,.stApp li,.stApp summary {color:TEXT!important;}
+.stApp h1 {font-size:clamp(32px,4vw,56px);letter-spacing:-2px;line-height:1.05;}
+.stApp h2,.stApp h3 {letter-spacing:-.8px;}
+[data-testid="stCaptionContainer"] p {color:MUTED!important;}
+.block-container {max-width:1250px;padding-top:2rem;padding-bottom:4rem;}
+.brand {font-size:25px;font-weight:900;letter-spacing:-1.6px;color:TEXT;}
+.brand span {color:ACCENT;}
+.eyebrow {font-size:11px;font-weight:800;letter-spacing:1.5px;color:MUTED;margin:8px 0;}
+.hero {background:LILAC;border-radius:28px;padding:32px;position:relative;overflow:hidden;min-height:245px;display:flex;align-items:center;gap:12px;}
+.hero-copy {flex:1;min-width:0;z-index:1;}
+.hero h2 {font-size:clamp(28px,4vw,46px);line-height:1.08;margin:12px 0;letter-spacing:-1.8px;}
+.hero p {font-size:15px;max-width:380px;}
+.hero-art {width:39%;max-width:220px;flex-shrink:0;}
+.tile {border-radius:24px;padding:24px;min-height:160px;position:relative;overflow:hidden;color:TEXT;}
+.tile h3 {font-size:25px;margin:12px 0 5px;line-height:1.1;}
+.tile p {font-size:14px;margin:0;max-width:85%;}
+.tile .symbol {font-size:36px;line-height:1;display:block;}
+.tile:after {content:"✳";position:absolute;right:-12px;bottom:-42px;font-size:145px;opacity:.10;pointer-events:none;}
+.tile:hover {transform:translateY(-2px);transition:transform .2s;}
+.mint {background:MINT;} .peach {background:PEACH;} .yellow {background:YELLOW;} .blue {background:BLUE;} .lilac {background:LILAC;}
+.stApp input,.stApp textarea,[data-baseweb="input"],[data-baseweb="textarea"],[data-baseweb="select"]>div,[data-testid="stFileUploaderDropzone"],details {background:PANEL!important;color:TEXT!important;border-color:BORDER!important;}
+.stApp input::placeholder,.stApp textarea::placeholder {color:MUTED;}
+.stButton button,.stDownloadButton button {background:PANEL;border:1px solid BORDER;color:TEXT;border-radius:14px;min-height:44px;font-weight:700;}
+.stButton button:hover,.stDownloadButton button:hover {border-color:ACCENT;color:ACCENT;transform:translateY(-1px);}
+[data-testid="stVerticalBlockBorderWrapper"] {border-color:BORDER!important;border-radius:22px!important;background:PANEL;}
+[data-testid="stSidebar"] [role="radiogroup"] label {padding:9px 6px;}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background:LILAC;border-radius:12px;}
+[data-testid="stMetric"] {background:PANEL;border:1px solid BORDER;border-radius:22px;padding:18px;}
+[data-testid="stMetricValue"],[data-testid="stMetricLabel"] {color:TEXT;}
+@media(max-width:700px){.hero {padding:22px;min-height:190px;}.hero-art{width:30%;}.tile{min-height:135px;}}
 </style>
 """
-for token, key in [("BG","bg"),("PANEL","panel"),("TEXT","text"),("MUTED","muted"),("BORDER","border"),("HERO","hero"),("ACCENT","accent")]:
-    css = css.replace(token, c[key])
-st.markdown(css, unsafe_allow_html=True)
+for token,key in [("BG","bg"),("PANEL","panel"),("TEXT","text"),("MUTED","muted"),("BORDER","border"),("ACCENT","accent"),("LILAC","lilac"),("MINT","mint"),("PEACH","peach"),("YELLOW","yellow"),("BLUE","blue")]:
+    css=css.replace(token,c[key])
+st.markdown(css,unsafe_allow_html=True)
+ART = """<svg class="hero-art" viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="110" cy="100" r="87" fill="#f9edbd"/><path d="M35 58 Q75 38 110 66 Q145 38 185 58 L185 151 Q145 132 110 158 Q75 132 35 151Z" fill="#fffaf0" stroke="#302b48" stroke-width="4" stroke-linejoin="round"/><path d="M110 66V158 M49 80Q76 69 96 82 M49 98Q76 87 96 100 M124 82Q145 69 171 80 M124 100Q145 87 171 98" fill="none" stroke="#302b48" stroke-width="3" stroke-linecap="round"/><path d="M158 15l6 17 17 6-17 6-6 17-6-17-17-6 17-6z" fill="#f39b80" stroke="#302b48" stroke-width="2"/><circle cx="35" cy="37" r="8" fill="#a6d9b9" stroke="#302b48" stroke-width="2"/><path d="M30 172l7 12 12 5-12 5-7 12-5-12-12-5 12-5z" fill="#ad95ee"/></svg>"""
+def tile(label,desc,symbol,colour):
+    st.markdown(f'<div class="tile {colour}"><span class="symbol">{symbol}</span><h3>{escape(label)}</h3><p>{escape(desc)}</p></div>',unsafe_allow_html=True)
 
 # ---------- GOOGLE API CONFIG ----------
-genai.configure(api_key=os.environ.get("GEMINI_API_KEY"))  # Loaded from .env
+api_key = os.getenv("GEMINI_API_KEY")
+if api_key:
+    genai.configure(api_key=api_key)  # Loaded from .env
 
 # ---------- UTILITIES ----------
 
@@ -89,6 +108,8 @@ def hash_password(password: str) -> str:
     return hashlib.sha256(password.encode()).hexdigest()
 
 def save_user_data(user_info):
+    if user_info.get("email") == "guest":
+        return
     os.makedirs("data", exist_ok=True)
     with open("data/user_data.json", "w") as f:
         json.dump(user_info, f)
@@ -119,10 +140,10 @@ def verify_credentials(email, password):
     return email in users and users[email]["password"] == hash_password(password)
 
 # ---------- AUTH ----------
-user = load_user_data()
+user = st.session_state.get("user")
 
 if not user:
-    st.markdown('<div class="hero"><div class="eyebrow">YOUR LEARNING WORKSPACE</div><h2>Make learning effortless.</h2><p>Sign in to your personal AI study companion.</p></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="hero"><div class="hero-copy"><div class="eyebrow">WELCOME TO THE LEARNING CLUB</div><h2>Stay curious.<br>Keep growing.</h2><p>Your little corner of the world for big ideas.</p></div>{ART}</div>', unsafe_allow_html=True)
 
     tab_login, tab_signup = st.tabs(["🔑 Login", "🆕 Sign Up"])
 
@@ -167,6 +188,8 @@ if not user:
                 if os.path.exists("data/user_data.json"):
                     with open("data/user_data.json", "r") as f:
                         user = json.load(f)
+                    if user.get("email") != email:
+                        user = {"email": email, "name": "", "college": "", "dept": "", "subject": "", "score": 0}
                 else:
                     user = {
                         "email": email,
@@ -205,6 +228,9 @@ if not user:
                         st.error("❌ Incorrect email or favorite place.")
                 else:
                     st.warning("⚠ No registered users found.")
+    if st.button("Explore as a guest",use_container_width=True):
+        st.session_state.user={"email":"guest","name":"Learner","score":0}
+        st.rerun()
     st.stop()
 
 # ---------- WORKSPACE ----------
@@ -222,35 +248,63 @@ st.sidebar.write(user.get("name") or "Student")
 st.sidebar.caption(user.get("college") or "Personal workspace")
 if page == "Overview":
     name = escape(str(user.get("name") or "student"))
-    st.markdown(f'<div class="eyebrow">YOUR PERSONAL WORKSPACE</div><h1>Ready to learn, {name}?</h1><div class="hero"><div class="eyebrow">STUDY SMARTER</div><h2>Make learning effortless.</h2><p>Explore a topic, challenge yourself, or turn your notes into knowledge.</p></div>', unsafe_allow_html=True)
-    st.button("Start learning →", on_click=navigate, args=("AI Tutor",))
-    st.markdown("### Your study tools")
-    tools = [("AI Tutor", "Understand difficult concepts at your own pace."), ("Quiz Studio", "Practice with AI-generated multiple-choice questions."), ("Documents", "Turn PDFs, text and images into useful summaries."), ("Study Planner", "Organize tasks and track your deadlines."), ("AI Chat", "Explore questions with your AI companion.")]
-    for i in range(0, len(tools), 2):
-        cols = st.columns(2)
-        for col, (label, desc) in zip(cols, tools[i:i+2]):
-            with col:
-                with st.container(border=True):
-                    st.markdown("#### " + label)
-                    st.caption(desc)
-                    st.button("Open " + label + " →", key="open_"+label, on_click=navigate, args=(label,), use_container_width=True)
-    st.metric("Latest quiz score", user.get("score", 0))
+    st.markdown(f'<div class="eyebrow">{datetime.now().strftime("%A, %d %B").upper()} · YOUR STUDY SPACE</div><h1>Hey, {name}! ✳</h1>',unsafe_allow_html=True)
+    main, side = st.columns([2.1,1],gap="medium")
+    with main:
+        st.markdown(f'<div class="hero"><div class="hero-copy"><div class="eyebrow">THE DAILY LEARNING CLUB</div><h2>Big ideas.<br>Small steps.</h2><p>Make space for curiosity. Learn something new, one little win at a time.</p></div>{ART}</div>',unsafe_allow_html=True)
+        st.button("Explore with AI →",on_click=navigate,args=("AI Tutor",),use_container_width=True)
+    with side:
+        tile("Your progress", "Latest quiz score", "✺", "yellow")
+        st.metric("Points earned in latest quiz",user.get("score",0))
+    st.markdown("### What are we learning today?")
+    left,right=st.columns([1.25,1],gap="medium")
+    with left:
+        tile("AI Tutor","Make the complicated feel simple.","✦","mint")
+        st.button("Explore a topic →",on_click=navigate,args=("AI Tutor",),use_container_width=True)
+        tile("Documents","Less reading, more understanding.","▤","blue")
+        st.button("Summarize notes →",on_click=navigate,args=("Documents",),use_container_width=True)
+    with right:
+        tile("Quiz Studio","Give your brain a little workout.","◉","peach")
+        st.button("Take a quiz →",on_click=navigate,args=("Quiz Studio",),use_container_width=True)
+        tile("Study Planner","Make a plan that works for you.","▦","yellow")
+        st.button("Plan your day →",on_click=navigate,args=("Study Planner",),use_container_width=True)
+    tile("AI Chat","A curious mind is always welcome here.","✳","lilac")
+    st.button("Start a conversation →",on_click=navigate,args=("AI Chat",),use_container_width=True)
+
 else:
     st.markdown('<div class="eyebrow">WORKSPACE / '+escape(page.upper())+'</div>', unsafe_allow_html=True)
     st.title(page)
     st.caption({"AI Tutor":"Master any concept at your own pace.", "Quiz Studio":"Build confidence through active recall.", "Documents":"Extract knowledge from your study materials.", "AI Chat":"Ask questions and explore new ideas.", "Study Planner":"Organize your learning journey."}[page])
 
 # ---------- MODEL ----------
-model = genai.GenerativeModel("gemini-pro-latest")
+model_name = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
+model = genai.GenerativeModel(model_name)
+st.sidebar.caption(f"AI model: {model_name}")
 
 # ---------- SAFE CALL ----------
 def safe_generate_content(model, prompt):
-    try:
-        return model.generate_content(prompt)
-    except google_exceptions.ResourceExhausted:
-        st.warning("⚠ Gemini limit reached. Try again later.")
-        time.sleep(45)
+    if not api_key:
+        st.warning("Configure GEMINI_API_KEY before using AI tools.")
         return None
+    try:
+        response = model.generate_content(prompt, request_options={"retry": None, "timeout": 25})
+        if not response.text.strip():
+            st.warning("No usable answer was returned. Try a different question.")
+            return None
+        return response
+    except google_exceptions.ResourceExhausted:
+        st.error("AI quota unavailable. Check your model's available quota in Google AI Studio or select another permitted model.")
+    except (google_exceptions.NotFound, google_exceptions.InvalidArgument):
+        st.error("Model or request unavailable. Check GEMINI_MODEL and your input.")
+    except (google_exceptions.PermissionDenied, google_exceptions.Unauthenticated):
+        st.error("AI access denied. Check your API key and project permissions.")
+    except google_exceptions.ServiceUnavailable:
+        st.error("Gemini is temporarily overloaded. Please try again shortly.")
+    except google_exceptions.DeadlineExceeded:
+        st.error("The AI request timed out. Try a shorter question or document.")
+    except Exception as exc:
+        st.error(f"AI request failed ({type(exc).__name__}). Please try again.")
+    return None
 
 # ---------- EXPLAIN TOPIC ----------
 if mode == "📚 Explain Topic":
@@ -258,8 +312,12 @@ if mode == "📚 Explain Topic":
     if st.button("Generate explanation"):
         if topic:
             with st.spinner("AI is thinking..."):
-                response = model.generate_content(f"Explain {topic} in simple words for students.")
-                st.markdown(f"🧠 Explanation:\n\n{response.text}")
+                response = safe_generate_content(model, f"Explain {topic} for a student. Include an intuitive explanation, example, and key takeaways.")
+                if response:
+                    st.session_state["tutor_result"] = response.text
+    if st.session_state.get("tutor_result"):
+        with st.container(border=True):
+            st.markdown(st.session_state["tutor_result"])
 
 # ---------- SUMMARIZE NOTES ----------
 def extract_text_from_pdf(file):
@@ -271,14 +329,13 @@ def extract_text_from_pdf(file):
 
 def extract_text_from_image(file):
     image = Image.open(file)
-    vision_model = genai.GenerativeModel("gemini-1.5-flash")
-    response = vision_model.generate_content(["Summarize this study-related image:", image])
-    return response.text
+    response = safe_generate_content(model, ["Summarize this study-related image:", image])
+    return response.text if response else ""
 
 if mode == "🧠 Summarize Notes":
     st.subheader("Summarize a document")
     uploaded = st.file_uploader("📁 Upload .txt, .pdf, .jpg, or .png (max 200 MB):", type=["txt", "pdf", "jpg", "jpeg", "png"])
-    if uploaded:
+    if uploaded and st.button("Generate summary"):
         if uploaded.size / (1024 * 1024) > 200:
             st.error("⚠ File exceeds 200MB limit.")
             st.stop()
@@ -291,13 +348,15 @@ if mode == "🧠 Summarize Notes":
             extracted_text = extract_text_from_image(uploaded)
         if extracted_text.strip():
             with st.spinner("🤖 Summarizing..."):
-                response = model.generate_content(f"Summarize this document in student-friendly terms:\n{extracted_text}")
-                summary = response.text
-                st.success("✅ Summary generated!")
-                st.write(summary)
-                st.download_button("⬇ Download Summary", summary, file_name="summary.txt")
+                response = safe_generate_content(model, f"Summarize this document in student-friendly terms:\n{extracted_text[:60000]}")
+                if response:
+                    st.session_state["summary_result"] = response.text
         else:
             st.warning("⚠ No readable content found.")
+
+    if st.session_state.get("summary_result"):
+        st.markdown(st.session_state["summary_result"])
+        st.download_button("Download summary", st.session_state["summary_result"], file_name="summary.txt")
 
 # ---------- QUIZ ME ----------
 elif mode == "🧩 Quiz Me":
@@ -321,6 +380,11 @@ elif mode == "🧩 Quiz Me":
                     try:
                         # Parse JSON safely
                         data = json.loads(response.text[response.text.find("["):response.text.rfind("]")+1])
+                        assert isinstance(data, list) and len(data) == num_questions
+                        assert all(isinstance(q["question"], str) and len(q["options"]) == 4 and q["answer"] in q["options"] for q in data)
+                        for key in list(st.session_state):
+                            if key.startswith("q_"):
+                                del st.session_state[key]
                         st.session_state.quiz_data = data[:num_questions]
                         st.session_state.current_question = 0
                         st.session_state.user_answers = {}
@@ -338,12 +402,14 @@ elif mode == "🧩 Quiz Me":
         q_i = st.session_state.current_question
         q = quiz[q_i]
 
+        st.progress((q_i+1)/len(quiz), text=f"Question {q_i+1} of {len(quiz)}")
         st.markdown(f"#### Q{q_i+1}. {q['question']}")
-        selected = st.radio("Select your answer:", q["options"], index=None, key=f"q_{q_i}")
+        selected = st.radio("Select your answer:", q["options"], index=q["options"].index(st.session_state.user_answers[q_i]) if st.session_state.user_answers.get(q_i) in q["options"] else None, key=f"q_{q_i}")
 
         col1, col2 = st.columns(2)
         with col1:
             if st.button("⬅ Prev", disabled=q_i == 0):
+                st.session_state.user_answers[q_i] = selected
                 st.session_state.current_question -= 1
                 st.rerun()
         with col2:
@@ -394,8 +460,10 @@ elif mode == "🧩 Quiz Me":
 if mode == "🗓 Study Planner":
     st.subheader("Your tasks")
 
-    planner_file = "data/study_plan.json"
-    if os.path.exists(planner_file):
+    planner_file = "data/study_plan_" + hashlib.sha256(user["email"].encode()).hexdigest() + ".json"
+    if user["email"] == "guest":
+        plans = st.session_state.setdefault("guest_plans", [])
+    elif os.path.exists(planner_file):
         with open(planner_file, "r") as f:
             plans = json.load(f)
     else:
@@ -413,8 +481,9 @@ if mode == "🗓 Study Planner":
                     "deadline": str(deadline),
                     "status": "Pending"
                 })
-                with open(planner_file, "w") as f:
-                    json.dump(plans, f, indent=4)
+                if user["email"] != "guest":
+                    with open(planner_file, "w") as f:
+                        json.dump(plans, f, indent=4)
                 st.success("🎯 Task added!")
                 st.rerun()
             else:
@@ -428,17 +497,18 @@ if mode == "🗓 Study Planner":
             col1.markdown(f"{t['task']}")
             col2.markdown(f"📘 {t['subject']}")
             col3.markdown(f"📅 {t['deadline']}")
-            if col4.checkbox("✅ Done", key=i):
-                t["status"] = "Completed"
+            t["status"] = "Completed" if col4.checkbox("Done", value=t.get("status")=="Completed", key=f"task_{i}") else "Pending"
             if st.button("🗑 Delete", key=f"del_{i}"):
                 plans.pop(i)
-                with open(planner_file, "w") as f:
-                    json.dump(plans, f, indent=4)
+                if user["email"] != "guest":
+                    with open(planner_file, "w") as f:
+                        json.dump(plans, f, indent=4)
                 st.success("🗑 Task deleted!")
                 st.rerun()
 
-        with open(planner_file, "w") as f:
-            json.dump(plans, f, indent=4)
+        if user["email"] != "guest":
+            with open(planner_file, "w") as f:
+                json.dump(plans, f, indent=4)
 
 # ---------- ASK ANYTHING ----------
 elif mode == "💬 Ask Anything":
@@ -446,8 +516,12 @@ elif mode == "💬 Ask Anything":
     if st.button("Send question"):
         if query:
             with st.spinner("Thinking..."):
-                response = model.generate_content(query)
-                st.write(response.text)
+                response = safe_generate_content(model, query)
+                if response:
+                    st.session_state["chat_result"] = response.text
+    if st.session_state.get("chat_result"):
+        with st.container(border=True):
+            st.markdown(st.session_state["chat_result"])
 
 
 
@@ -455,11 +529,8 @@ elif mode == "💬 Ask Anything":
 
 # ---------- LOGOUT ----------
 if st.sidebar.button("Sign out"):
-    if os.path.exists("data/user_data.json"):
-        with open("data/user_data.json", "r") as f:
-            user_data = json.load(f)
-        log_user_action(user_data.get("email", "Unknown"), "Logout")
-        os.remove("data/user_data.json")
+    if user.get("email") != "guest":
+        log_user_action(user["email"], "Logout")
     selected_theme = st.session_state.get("appearance", "Dark")
     st.session_state.clear()
     st.session_state["appearance"] = selected_theme
