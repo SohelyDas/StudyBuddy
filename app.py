@@ -3,6 +3,7 @@ import streamlit as st # type: ignore
 import json
 import os
 import hashlib
+from html import escape
 import time
 from textwrap import shorten
 from PIL import Image # type: ignore
@@ -19,39 +20,38 @@ load_dotenv()
 # ---------- PAGE CONFIG ----------
 st.set_page_config(page_title="StudyBuddy AI", page_icon="🧠", layout="wide")
 
-# ---------- THEME SWITCH ----------
-theme = st.sidebar.radio("Appearance", ["Light", "Dark"], index=1,
-                         horizontal=True, key="appearance")
+# ---------- DESIGN SYSTEM ----------
+st.sidebar.markdown('<div class="brand">StudyBuddy<span>.</span></div><div class="eyebrow">LEARNING WORKSPACE</div>', unsafe_allow_html=True)
+theme = st.sidebar.radio("Appearance", ["Light", "Dark"], index=1, horizontal=True, key="appearance")
 light = theme == "Light"
-colors = {
-    "bg": "#f8fafc" if light else "#0f172a",
-    "panel": "#ffffff" if light else "#1e293b",
-    "text": "#172033" if light else "#f1f5f9",
-    "muted": "#475569" if light else "#cbd5e1",
-    "border": "#cbd5e1" if light else "#475569",
-    "accent": "#0f766e" if light else "#5eead4",
-}
-st.markdown(f"""
+c = dict(bg="#f7f7fa", panel="#ffffff", text="#20202c", muted="#626477", border="#e1e2eb", hero="#eeebfc", accent="#6550c7") if light else dict(bg="#121218", panel="#1b1b25", text="#f2f1f8", muted="#aaaabd", border="#343443", hero="#262139", accent="#b5a6ff")
+css = """
 <style>
-.stApp, [data-testid="stHeader"] {{background: {colors['bg']}; color: {colors['text']};}}
-[data-testid="stSidebar"] {{background: {colors['panel']}; border-right: 1px solid {colors['border']};}}
-.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p,
-.stApp label, .stApp li, [data-testid="stWidgetLabel"] {{color: {colors['text']} !important;}}
-[data-testid="stCaptionContainer"] p {{color: {colors['muted']} !important;}}
-.stApp input, .stApp textarea, [data-baseweb="select"] > div,
-[data-baseweb="input"], [data-baseweb="textarea"],
-[data-testid="stFileUploaderDropzone"], [data-testid="stExpander"] details {{
-    background: {colors['panel']} !important; color: {colors['text']} !important;
-    border-color: {colors['border']} !important;
-}}
-.stApp input::placeholder, .stApp textarea::placeholder {{color: {colors['muted']};}}
-.stButton button, .stDownloadButton button {{background: #0f766e; color: white; border: 0; border-radius: 10px; font-weight: 600;}}
-.stButton button p, .stDownloadButton button p {{color: white !important;}}
-.stButton button:hover {{background: #115e59;}}
-.glow-text {{color: {colors['text']}; font-weight: 700; font-size: 2.3rem; text-align: center;}}
-.welcome-card {{text-align: center; background: {colors['panel']}; border: 1px solid {colors['border']}; border-radius: 10px; padding: 12px; margin-top: 10px; color: {colors['accent']};}}
+.stApp, [data-testid="stHeader"] {background: BG; color: TEXT;}
+[data-testid="stSidebar"] {background: PANEL; border-right: 1px solid BORDER;}
+.stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp p,.stApp label,.stApp li,.stApp summary {color: TEXT !important;}
+[data-testid="stCaptionContainer"] p {color: MUTED !important;}
+.block-container {max-width: 1100px; padding-top: 3rem; padding-bottom: 4rem;}
+.brand {font-size: 27px; font-weight: 800; letter-spacing: -1.5px; color: TEXT;}
+.brand span {color: ACCENT;}
+.eyebrow {font-size: 11px; font-weight: 700; letter-spacing: 1.6px; color: MUTED; margin-bottom: 12px;}
+.hero {background: HERO; border: 1px solid BORDER; border-radius: 20px; padding: 32px; margin: 12px 0 24px; color: TEXT;}
+.hero h2 {font-size: clamp(24px,4vw,38px); letter-spacing: -1px; margin: 8px 0;}
+.hero p {color: MUTED !important; margin: 0;}
+[data-testid="stVerticalBlockBorderWrapper"] {border-color: BORDER !important; border-radius: 16px !important; background: PANEL;}
+.stApp input,.stApp textarea,[data-baseweb="input"],[data-baseweb="textarea"],[data-baseweb="select"] > div,[data-testid="stFileUploaderDropzone"],[data-testid="stExpander"] details {background: PANEL !important; color: TEXT !important; border-color: BORDER !important;}
+.stApp input::placeholder,.stApp textarea::placeholder {color: MUTED;}
+.stButton button,.stDownloadButton button {background: #6550c7; color: white; border: 1px solid transparent; border-radius: 9px; min-height: 42px; font-weight: 600;}
+.stButton button p,.stDownloadButton button p {color: white !important;}
+.stButton button:hover {background: #5540b5; border-color: #b5a6ff;}
+[data-testid="stSidebar"] .stButton button {width:100%;}
+[data-testid="stMetricValue"],[data-testid="stMetricLabel"] {color: TEXT;}
+[data-testid="stSidebar"] [role="radiogroup"] label {padding: 7px 4px;}
 </style>
-""", unsafe_allow_html=True)
+"""
+for token, key in [("BG","bg"),("PANEL","panel"),("TEXT","text"),("MUTED","muted"),("BORDER","border"),("HERO","hero"),("ACCENT","accent")]:
+    css = css.replace(token, c[key])
+st.markdown(css, unsafe_allow_html=True)
 
 # ---------- GOOGLE API CONFIG ----------
 genai.configure(api_key=os.environ.get("GEMINI_API_KEY"))  # Loaded from .env
@@ -122,7 +122,7 @@ def verify_credentials(email, password):
 user = load_user_data()
 
 if not user:
-    st.title("🧠 StudyBuddy AI Login / Sign Up")
+    st.markdown('<div class="hero"><div class="eyebrow">YOUR LEARNING WORKSPACE</div><h2>Make learning effortless.</h2><p>Sign in to your personal AI study companion.</p></div>', unsafe_allow_html=True)
 
     tab_login, tab_signup = st.tabs(["🔑 Login", "🆕 Sign Up"])
 
@@ -207,33 +207,38 @@ if not user:
                     st.warning("⚠ No registered users found.")
     st.stop()
 
-# ---------- HEADER ----------
-st.markdown('<h1 class="glow-text">🎒 StudyBuddy AI – Made for Students ✨</h1>', unsafe_allow_html=True)
-st.markdown(f"""
-<div class="welcome-card">
-👋 Welcome, <b>{user['name']}</b>!<br>
-🏫 {user['college']} | 💻 {user['dept']} Dept | 📘 {user['subject']}<br>
-🎯 Current Score: <b>{user.get('score', 'score')}</b>
-</div>
-""", unsafe_allow_html=True)
-
-# ---------- SIDEBAR ----------
-logo_path = "assets/logo.png"
-if os.path.exists(logo_path):
-    st.sidebar.image(logo_path, width=180)
+# ---------- WORKSPACE ----------
+PAGES = {"Overview": "Overview", "AI Tutor": "📚 Explain Topic", "Quiz Studio": "🧩 Quiz Me", "Documents": "🧠 Summarize Notes", "AI Chat": "💬 Ask Anything", "Study Planner": "🗓 Study Planner"}
+if "workspace_page" not in st.session_state:
+    st.session_state.workspace_page = "Overview"
+def navigate(page):
+    st.session_state.workspace_page = page
+st.sidebar.divider()
+page = st.sidebar.radio("Workspace", list(PAGES), key="workspace_page")
+mode = PAGES[page]
+st.sidebar.divider()
+st.sidebar.caption("YOUR PROFILE")
+st.sidebar.write(user.get("name") or "Student")
+st.sidebar.caption(user.get("college") or "Personal workspace")
+if page == "Overview":
+    name = escape(str(user.get("name") or "student"))
+    st.markdown(f'<div class="eyebrow">YOUR PERSONAL WORKSPACE</div><h1>Ready to learn, {name}?</h1><div class="hero"><div class="eyebrow">STUDY SMARTER</div><h2>Make learning effortless.</h2><p>Explore a topic, challenge yourself, or turn your notes into knowledge.</p></div>', unsafe_allow_html=True)
+    st.button("Start learning →", on_click=navigate, args=("AI Tutor",))
+    st.markdown("### Your study tools")
+    tools = [("AI Tutor", "Understand difficult concepts at your own pace."), ("Quiz Studio", "Practice with AI-generated multiple-choice questions."), ("Documents", "Turn PDFs, text and images into useful summaries."), ("Study Planner", "Organize tasks and track your deadlines."), ("AI Chat", "Explore questions with your AI companion.")]
+    for i in range(0, len(tools), 2):
+        cols = st.columns(2)
+        for col, (label, desc) in zip(cols, tools[i:i+2]):
+            with col:
+                with st.container(border=True):
+                    st.markdown("#### " + label)
+                    st.caption(desc)
+                    st.button("Open " + label + " →", key="open_"+label, on_click=navigate, args=(label,), use_container_width=True)
+    st.metric("Latest quiz score", user.get("score", 0))
 else:
-    st.sidebar.markdown("🧠 StudyBuddy AI")
-
-st.sidebar.markdown(f"👩‍🎓 {user['name']}\n\n🏫 {user['college']}\n📘 {user['dept']} Dept")
-st.sidebar.markdown("---")
-
-mode = st.sidebar.radio("Choose a Mode 🎯", [
-    "📚 Explain Topic",
-    "🧩 Quiz Me",
-    "🧠 Summarize Notes",
-    "💬 Ask Anything",
-    "🗓 Study Planner" 
-])
+    st.markdown('<div class="eyebrow">WORKSPACE / '+escape(page.upper())+'</div>', unsafe_allow_html=True)
+    st.title(page)
+    st.caption({"AI Tutor":"Master any concept at your own pace.", "Quiz Studio":"Build confidence through active recall.", "Documents":"Extract knowledge from your study materials.", "AI Chat":"Ask questions and explore new ideas.", "Study Planner":"Organize your learning journey."}[page])
 
 # ---------- MODEL ----------
 model = genai.GenerativeModel("gemini-pro-latest")
@@ -250,7 +255,7 @@ def safe_generate_content(model, prompt):
 # ---------- EXPLAIN TOPIC ----------
 if mode == "📚 Explain Topic":
     topic = st.text_input("Enter a topic:")
-    if st.button("Explain 🔍"):
+    if st.button("Generate explanation"):
         if topic:
             with st.spinner("AI is thinking..."):
                 response = model.generate_content(f"Explain {topic} in simple words for students.")
@@ -271,7 +276,7 @@ def extract_text_from_image(file):
     return response.text
 
 if mode == "🧠 Summarize Notes":
-    st.subheader("🧠 Smart Note Summarizer")
+    st.subheader("Summarize a document")
     uploaded = st.file_uploader("📁 Upload .txt, .pdf, .jpg, or .png (max 200 MB):", type=["txt", "pdf", "jpg", "jpeg", "png"])
     if uploaded:
         if uploaded.size / (1024 * 1024) > 200:
@@ -296,12 +301,12 @@ if mode == "🧠 Summarize Notes":
 
 # ---------- QUIZ ME ----------
 elif mode == "🧩 Quiz Me":
-    st.subheader("🧩 Interactive Quiz")
+    st.subheader("Create a quiz")
 
     topic = st.text_input("🎯 Enter a quiz topic:")
     num_questions = st.radio("Select number of questions:", [5, 10, 20], index=1)
 
-    if st.button("Generate Quiz 🧠"):
+    if st.button("Generate quiz"):
         if topic:
             with st.spinner("🤖 Generating quiz..."):
                 prompt = f"""
@@ -387,7 +392,7 @@ elif mode == "🧩 Quiz Me":
 
 # ---------- STUDY PLANNER ----------
 if mode == "🗓 Study Planner":
-    st.subheader("🗓 Smart Study Planner")
+    st.subheader("Your tasks")
 
     planner_file = "data/study_plan.json"
     if os.path.exists(planner_file):
@@ -438,7 +443,7 @@ if mode == "🗓 Study Planner":
 # ---------- ASK ANYTHING ----------
 elif mode == "💬 Ask Anything":
     query = st.text_input("💭 Ask me anything:")
-    if st.button("Ask 🤔"):
+    if st.button("Send question"):
         if query:
             with st.spinner("Thinking..."):
                 response = model.generate_content(query)
@@ -449,12 +454,14 @@ elif mode == "💬 Ask Anything":
 
 
 # ---------- LOGOUT ----------
-if st.sidebar.button("🚪 Logout"):
+if st.sidebar.button("Sign out"):
     if os.path.exists("data/user_data.json"):
         with open("data/user_data.json", "r") as f:
             user_data = json.load(f)
         log_user_action(user_data.get("email", "Unknown"), "Logout")
         os.remove("data/user_data.json")
+    selected_theme = st.session_state.get("appearance", "Dark")
     st.session_state.clear()
+    st.session_state["appearance"] = selected_theme
     st.success("👋 Logged out successfully!")
     st.rerun()
