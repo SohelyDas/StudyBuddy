@@ -19,46 +19,38 @@ load_dotenv()
 # ---------- PAGE CONFIG ----------
 st.set_page_config(page_title="StudyBuddy AI", page_icon="🧠", layout="wide")
 
-# ---------- STYLING ----------
-st.markdown("""
-    <style>
-    .stApp {
-        background: linear-gradient(145deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%);
-        color: #f1f1f1;
-        font-family: 'Poppins', sans-serif;
-    }
-    [data-testid="stSidebar"] {
-        background: linear-gradient(160deg, #0f3460, #16213e);
-        color: #f8f9fa;
-        border-right: 2px solid #1a1a2e;
-    }
-    .stButton button {
-        background: linear-gradient(90deg, #00f5d4, #00bbf9);
-        color: black;
-        border-radius: 12px;
-        border: none;
-        padding: 8px 20px;
-        font-weight: 600;
-        transition: all 0.3s ease-in-out;
-    }
-    .stButton button:hover {
-        background: linear-gradient(90deg, #00bbf9, #00f5d4);
-        transform: scale(1.05);
-    }
-    .glow-text {
-        color: #f8f9fa;
-        animation: glow 2.5s ease-in-out infinite alternate;
-        font-weight: 700;
-        font-size: 2.3rem;
-        text-align: center;
-        margin-bottom: 15px;
-    }
-    @keyframes glow {
-        0% { text-shadow: 0 0 5px #00f5d4, 0 0 10px #00bbf9, 0 0 20px #00bbf9; }
-        50% { text-shadow: 0 0 15px #00f5d4, 0 0 30px #00bbf9, 0 0 45px #00f5d4; }
-        100% { text-shadow: 0 0 5px #00f5d4, 0 0 10px #00bbf9, 0 0 20px #00bbf9; }
-    }
-    </style>
+# ---------- THEME SWITCH ----------
+theme = st.sidebar.radio("Appearance", ["Light", "Dark"], index=1,
+                         horizontal=True, key="appearance")
+light = theme == "Light"
+colors = {
+    "bg": "#f8fafc" if light else "#0f172a",
+    "panel": "#ffffff" if light else "#1e293b",
+    "text": "#172033" if light else "#f1f5f9",
+    "muted": "#475569" if light else "#cbd5e1",
+    "border": "#cbd5e1" if light else "#475569",
+    "accent": "#0f766e" if light else "#5eead4",
+}
+st.markdown(f"""
+<style>
+.stApp, [data-testid="stHeader"] {{background: {colors['bg']}; color: {colors['text']};}}
+[data-testid="stSidebar"] {{background: {colors['panel']}; border-right: 1px solid {colors['border']};}}
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p,
+.stApp label, .stApp li, [data-testid="stWidgetLabel"] {{color: {colors['text']} !important;}}
+[data-testid="stCaptionContainer"] p {{color: {colors['muted']} !important;}}
+.stApp input, .stApp textarea, [data-baseweb="select"] > div,
+[data-baseweb="input"], [data-baseweb="textarea"],
+[data-testid="stFileUploaderDropzone"], [data-testid="stExpander"] details {{
+    background: {colors['panel']} !important; color: {colors['text']} !important;
+    border-color: {colors['border']} !important;
+}}
+.stApp input::placeholder, .stApp textarea::placeholder {{color: {colors['muted']};}}
+.stButton button, .stDownloadButton button {{background: #0f766e; color: white; border: 0; border-radius: 10px; font-weight: 600;}}
+.stButton button p, .stDownloadButton button p {{color: white !important;}}
+.stButton button:hover {{background: #115e59;}}
+.glow-text {{color: {colors['text']}; font-weight: 700; font-size: 2.3rem; text-align: center;}}
+.welcome-card {{text-align: center; background: {colors['panel']}; border: 1px solid {colors['border']}; border-radius: 10px; padding: 12px; margin-top: 10px; color: {colors['accent']};}}
+</style>
 """, unsafe_allow_html=True)
 
 # ---------- GOOGLE API CONFIG ----------
@@ -218,7 +210,7 @@ if not user:
 # ---------- HEADER ----------
 st.markdown('<h1 class="glow-text">🎒 StudyBuddy AI – Made for Students ✨</h1>', unsafe_allow_html=True)
 st.markdown(f"""
-<div style='text-align:center; background:#16213e; border-radius:10px; padding:12px; margin-top:10px; color:#00f5d4;'>
+<div class="welcome-card">
 👋 Welcome, <b>{user['name']}</b>!<br>
 🏫 {user['college']} | 💻 {user['dept']} Dept | 📘 {user['subject']}<br>
 🎯 Current Score: <b>{user.get('score', 'score')}</b>
@@ -422,7 +414,6 @@ if mode == "🗓 Study Planner":
                 st.rerun()
             else:
                 st.warning("⚠ Please fill all fields!")
-
     st.markdown("---")
     if not plans:
         st.info("🕒 No tasks yet! Add one above.")
